@@ -57,6 +57,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets\Scripts\Car.cs" />
+    <Compile Include="Assets\Scripts\TestPerlin.cs" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="UnityEngine">
