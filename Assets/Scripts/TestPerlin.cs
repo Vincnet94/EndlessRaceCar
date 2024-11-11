@@ -5,7 +5,7 @@ using UnityEngine;
 public class TestPerlin : MonoBehaviour
 {
     private LineRenderer _lineRenderer;
-    private float _a = 0.06f; //间隔，平滑度
+    public float _k = 0.06f; //间隔，平滑度
 
     public bool UsePerlin;
 
@@ -15,11 +15,14 @@ public class TestPerlin : MonoBehaviour
     {
         _lineRenderer = GetComponent<LineRenderer>();
         Vector3[] posArr = new Vector3[100];
+        float ranX = Random.Range(1, 1000);
+        float ranY = Random.Range(1, 1000);
+
         for (int i = 0; i < 100; i++)
         {
             if (UsePerlin)
             {
-                posArr[i] = new Vector3(i * 0.1f, Mathf.PerlinNoise(i * _a, i * _a), 0);
+                posArr[i] = new Vector3(i * 0.1f, Mathf.PerlinNoise(i * _k + ranX, i * _k + ranY), 0);
             }
             else
             {
