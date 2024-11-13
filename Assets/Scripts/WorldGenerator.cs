@@ -26,6 +26,10 @@ public class WorldGenerator : MonoBehaviour
         GameObject newCylinder = new GameObject();
         newCylinder.name = "World piece";
 
+        // 增加移动
+        BasicMovement movement = newCylinder.AddComponent<BasicMovement>();
+        movement.movespeed = -30f;
+
         MeshFilter meshFilter = newCylinder.AddComponent<MeshFilter>();
         meshFilter.mesh = Generate();
 

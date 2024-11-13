@@ -4,15 +4,17 @@ using UnityEngine;
 
 public class BasicMovement : MonoBehaviour
 {
+    public float movespeed = 30f;
+
     // Start is called before the first frame update
     void Start()
     {
-        
+
     }
 
     // Update is called once per frame
     void Update()
     {
-        
+        transform.Translate(Vector3.forward * movespeed * Time.deltaTime);
     }
 }
