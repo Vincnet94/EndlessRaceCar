@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class Car : MonoBehaviour
 {
+    public Rigidbody rb;
+
     public Transform[] wheelMeshes;
     public WheelCollider[] wheelColliders;
 
@@ -11,20 +13,32 @@ public class Car : MonoBehaviour
     public int rotationAngle;
     public int wheelRotateSpeed;
 
-    public Transform[] grassEffects;
-    public Transform[] skidMarkPivots;
-    public GameObject skidMark;
+    public Transform[] grassEffects;    // 车轮烟尘特效
+    public Transform[] skidMarkPivots;  // 滑痕生成点
+    public GameObject skidMark;     // 滑痕预制体
     public float skidMarkDelay;
     public float skidMarkSize;
+    public float grassEffectOffset;
+
+    public Transform back;
+    public float constantBackForce;
+    public float minRotationDifference;
 
     int targetRotation;
     WorldGenerator generator;
+    bool skidMarkRoutine;   // 是否显示滑痕
+    float lastRotation;
 
     // Start is called before the first frame update
     void Start()
     {
         generator = GameObject.FindObjectOfType<WorldGenerator>();
         StartCoroutine(SkidMark());
+    }
+
+    void FixedUpdate()
+    {
+        UpdateEffects();
     }
 
     // 一般的物理，用LateUpdate控制方向
@@ -85,6 +99,74 @@ public class Car : MonoBehaviour
         }
     }
 
+    void UpdateEffects()
+    {
+        // 轮子在地面上不加额外力，不在就加上额外力
+        bool addForce = true;
+
+        // 
+        bool rotated = Mathf.Abs(lastRotation - transform.localEulerAngles.y) > minRotationDifference;
+
+
+        for (int i = 0; i < 2; i++)
+        {
+            // 获取后面两个车轮
+            Transform wheelMesh = wheelMeshes[i + 2];
+
+            // 检查车轮是否在地面上
+            if (Physics.Raycast(wheelMesh.position, Vector3.down, grassEffectOffset * 1.5f))
+            {
+                // 车轮烟尘特效如果没显示，让它显示
+                if (!grassEffects[i].gameObject.activeSelf)
+                {
+                    grassEffects[i].gameObject.SetActive(true);
+                }
+
+                // 更新车轮烟尘特效的位置和高度
+                float effectHeight = wheelMesh.position.y - grassEffectOffset;
+                Vector3 targetPosition = new Vector3(grassEffects[i].position.x, effectHeight, wheelMesh.position.z);
+                grassEffects[i].position = targetPosition;
+
+                // 更新滑痕的位置
+                skidMarkPivots[i].position = targetPosition;
+
+                addForce = false;
+            }
+            else if (grassEffects[i].gameObject.activeSelf)
+            {
+                // 如果不在地面上并且车轮烟尘特效显示，就隐藏车轮烟尘特效
+                grassEffects[i].gameObject.SetActive(false);
+            }
+        }
+
+        if (addForce)
+        {
+            rb.AddForceAtPosition(back.position, Vector3.down * constantBackForce);
+            skidMarkRoutine = false;
+        }
+        else
+        {
+            if (targetRotation != 0)
+            {
+                if (rotated && !skidMarkRoutine)
+                {
+                    skidMarkRoutine = true;
+                }
+                else if (!rotated && skidMarkRoutine)
+                {
+                    skidMarkRoutine = false;
+                }
+            }
+            else
+            {
+                // 直走时，滑痕不显示
+                skidMarkRoutine = false;
+            }
+        }
+
+        //update the last rotation (which is now the current rotation since everything has been updated)
+        lastRotation = transform.localEulerAngles.y;
+    }
 
     IEnumerator SkidMark()
     {
@@ -93,14 +175,15 @@ public class Car : MonoBehaviour
             //wait for the delay in between individual skid marks
             yield return new WaitForSeconds(skidMarkDelay);
 
-
-            for (int i = 0; i < skidMarkPivots.Length; i++)
+            if (skidMarkRoutine)
             {
-                GameObject newskidMark = Instantiate(skidMark, skidMarkPivots[i].position, skidMarkPivots[i].rotation);
-                newskidMark.transform.parent = generator.GetWorldPiece();
-                newskidMark.transform.localScale = new Vector3(1, 1, 4) * skidMarkSize;
+                for (int i = 0; i < skidMarkPivots.Length; i++)
+                {
+                    GameObject newskidMark = Instantiate(skidMark, skidMarkPivots[i].position, skidMarkPivots[i].rotation);
+                    newskidMark.transform.parent = generator.GetWorldPiece();
+                    newskidMark.transform.localScale = new Vector3(1, 1, 4) * skidMarkSize;
+                }
             }
-
         }
     }
 }

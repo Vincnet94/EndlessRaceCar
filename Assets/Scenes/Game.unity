@@ -305,6 +305,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 909c878ce1b771444a3d9147548f5245, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  rb: {fileID: 296049586}
   wheelMeshes:
   - {fileID: 1700707550}
   - {fileID: 1578962045}
@@ -327,6 +328,10 @@ MonoBehaviour:
   skidMark: {fileID: 1217970194308102, guid: 4793381f6ce4e6b459868e4a08a6e08c, type: 3}
   skidMarkDelay: 0.005
   skidMarkSize: 0.12
+  grassEffectOffset: 0.2
+  back: {fileID: 972018441}
+  constantBackForce: 10
+  minRotationDifference: 0.2
 --- !u!1 &312934164
 GameObject:
   m_ObjectHideFlags: 0
@@ -794,6 +799,37 @@ Transform:
   m_Father: {fileID: 296049587}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &972018440
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 972018441}
+  m_Layer: 0
+  m_Name: Back
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &972018441
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 972018440}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.026, z: -1.489}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2052938121}
+  m_RootOrder: 4
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1189955950
 GameObject:
   m_ObjectHideFlags: 0
@@ -1238,6 +1274,7 @@ Transform:
   - {fileID: 6281273393981147023}
   - {fileID: 1555898713}
   - {fileID: 1833063396035445419}
+  - {fileID: 972018441}
   m_Father: {fileID: 296049587}
   m_RootOrder: 1
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
