@@ -11,12 +11,20 @@ public class Car : MonoBehaviour
     public int rotationAngle;
     public int wheelRotateSpeed;
 
+    public Transform[] grassEffects;
+    public Transform[] skidMarkPivots;
+    public GameObject skidMark;
+    public float skidMarkDelay;
+    public float skidMarkSize;
+
     int targetRotation;
+    WorldGenerator generator;
 
     // Start is called before the first frame update
     void Start()
     {
-
+        generator = GameObject.FindObjectOfType<WorldGenerator>();
+        StartCoroutine(SkidMark());
     }
 
     // 一般的物理，用LateUpdate控制方向
@@ -77,4 +85,22 @@ public class Car : MonoBehaviour
         }
     }
 
+
+    IEnumerator SkidMark()
+    {
+        while (true)
+        {
+            //wait for the delay in between individual skid marks
+            yield return new WaitForSeconds(skidMarkDelay);
+
+
+            for (int i = 0; i < skidMarkPivots.Length; i++)
+            {
+                GameObject newskidMark = Instantiate(skidMark, skidMarkPivots[i].position, skidMarkPivots[i].rotation);
+                newskidMark.transform.parent = generator.GetWorldPiece();
+                newskidMark.transform.localScale = new Vector3(1, 1, 4) * skidMarkSize;
+            }
+
+        }
+    }
 }
