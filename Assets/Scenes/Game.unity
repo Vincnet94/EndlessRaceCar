@@ -725,6 +725,7 @@ MonoBehaviour:
   perlinScale: 0.06
   offset: 1000
   waveHeight: 5.5
+  globalSpeed: 30
 --- !u!4 &1189955952
 Transform:
   m_ObjectHideFlags: 0

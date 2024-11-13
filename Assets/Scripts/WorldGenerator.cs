@@ -14,21 +14,74 @@ public class WorldGenerator : MonoBehaviour
     public float offset; // b，b越大，越不容易重复
     public float waveHeight; // 控制柏林噪声的高度
 
+    public float globalSpeed;
+
+    GameObject[] pieces = new GameObject[2];
+
     // Start is called before the first frame update
     void Start()
     {
-        CreateCylinder();
+        for (int i = 0; i < 2; i++)
+        {
+            GenerateWorldPiece(i);
+        }
     }
 
-    public void CreateCylinder()
+    void LateUpdate()
+    {
+        // GameObject是对象引用，在布尔上下文中可以评估为true或false
+        if (pieces[1] && pieces[1].transform.position.z <= 0)
+        {
+            StartCoroutine(UpdateWorldPieces());
+        }
+    }
+
+    IEnumerator UpdateWorldPieces()
+    {
+        // 选择销毁第一个之后再生成，而不是隐藏是为了避免地形重复
+        Destroy(pieces[0]);
+
+        pieces[0] = pieces[1];
+        pieces[1] = CreateCylinder();
+
+        pieces[1].transform.position = pieces[0].transform.position + Vector3.forward * (dimensions.y * scale * Mathf.PI);
+        pieces[1].transform.rotation = pieces[0].transform.rotation;
+
+        UpdateSinglePiece(pieces[1]);
+
+        yield return 0;
+
+    }
+
+    void GenerateWorldPiece(int i)
+    {
+        // 初始化地形
+        pieces[i] = CreateCylinder();
+        pieces[i].transform.Translate(Vector3.forward * (dimensions.y * scale * Mathf.PI) * i);
+
+        // 
+        UpdateSinglePiece(pieces[i]);
+    }
+
+    void UpdateSinglePiece(GameObject piece)
+    {
+        // 地形增加移动
+        BasicMovement movement = piece.AddComponent<BasicMovement>();
+        movement.movespeed = -globalSpeed;
+
+        // 创建结束点，用于判断车走到哪
+        GameObject endPoint = new GameObject();
+        endPoint.transform.position = piece.transform.position + Vector3.forward * (dimensions.y * scale * Mathf.PI);
+        endPoint.transform.parent = piece.transform;
+        endPoint.name = "End Point";
+    }
+
+
+    public GameObject CreateCylinder()
     {
         // 创建一个新的 GameObject
         GameObject newCylinder = new GameObject();
         newCylinder.name = "World piece";
-
-        // 增加移动
-        BasicMovement movement = newCylinder.AddComponent<BasicMovement>();
-        movement.movespeed = -30f;
 
         MeshFilter meshFilter = newCylinder.AddComponent<MeshFilter>();
         meshFilter.mesh = Generate();
@@ -37,6 +90,8 @@ public class WorldGenerator : MonoBehaviour
         meshRenderer.material = meshMaterial;
 
         newCylinder.AddComponent<MeshCollider>();
+
+        return newCylinder;
     }
 
     Mesh Generate()
