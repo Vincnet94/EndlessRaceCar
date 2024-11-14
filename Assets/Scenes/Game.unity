@@ -862,12 +862,17 @@ MonoBehaviour:
   meshMaterial: {fileID: 2100000, guid: c3c452a4ccd2de3408807c9af01993a7, type: 2}
   dimensions: {x: 32, y: 70}
   scale: 0.8
+  globalSpeed: 30
+  startTransitionLength: 5
   perlinScale: 0.06
   offset: 1000
   randomness: 15
   waveHeight: 5.5
-  globalSpeed: 30
-  startTransitionLength: 5
+  obstacles:
+  - {fileID: 9132550301233688215, guid: 7c745b5e73b84094ea23421b1e44f76c, type: 3}
+  startObstacleChance: 50
+  gate: {fileID: 6221134347201595922, guid: f09ebee8b74d0b04c8a5e9b73173fb3c, type: 3}
+  gateChance: 7
 --- !u!4 &1189955952
 Transform:
   m_ObjectHideFlags: 0

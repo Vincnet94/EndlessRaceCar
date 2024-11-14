@@ -7,9 +7,14 @@ public class WorldGenerator : MonoBehaviour
 {
     public Material meshMaterial;
 
-    // 决定了地形的大小和细节
+    // 地形相关
+    GameObject[] pieces;
+    GameObject currentCylinder;
+    Vector3[] beginPoints;    //记录每个地形最后横截面的顶点
     public Vector2 dimensions; // 圆柱体的尺寸，x是横截面的顶点数，z是高度的顶点数
     public float scale; // 单个顶点的距离缩放系数，影响圆柱体的大小
+    public float globalSpeed;   // 地形移动速度，负值表示向后移动
+    public int startTransitionLength;   // 用于优化地形之间平滑过渡，值越大，平滑程度越高
 
     // 柏林噪声相关
     public float perlinScale; // k，k越大，越容易出现尖峰
@@ -17,15 +22,16 @@ public class WorldGenerator : MonoBehaviour
     public float randomness;    // 与b相加，让噪声更多样性
     public float waveHeight; // 越大，越容易出现尖峰
 
-    public float globalSpeed;
-    public int startTransitionLength;   // 用于优化地形之间平滑过渡，值越大，平滑程度越高
-
-    GameObject[] pieces = new GameObject[2];
-    Vector3[] beginPoints;    //记录每个地形最后横截面的顶点
+    // 障碍物相关
+    public GameObject[] obstacles;
+    public int startObstacleChance; // 障碍生成概率，值越大意味着障碍越少，值越小意味着障碍越多
+    public GameObject gate;
+    public int gateChance;  // 门生成的概率
 
     // Start is called before the first frame update
     void Start()
     {
+        pieces = new GameObject[2];
         beginPoints = new Vector3[(int)dimensions.x + 1];
 
         for (int i = 0; i < 2; i++)
@@ -94,6 +100,8 @@ public class WorldGenerator : MonoBehaviour
         GameObject newCylinder = new GameObject();
         newCylinder.name = "World piece";
 
+        currentCylinder = newCylinder;
+
         MeshFilter meshFilter = newCylinder.AddComponent<MeshFilter>();
         meshFilter.mesh = Generate();
 
@@ -101,6 +109,8 @@ public class WorldGenerator : MonoBehaviour
         meshRenderer.material = meshMaterial;
 
         newCylinder.AddComponent<MeshCollider>();
+
+
 
         return newCylinder;
     }
@@ -140,6 +150,7 @@ public class WorldGenerator : MonoBehaviour
         vertices = new Vector3[(xCount + 1) * (zCount + 1)];
         uvs = new Vector2[(xCount + 1) * (zCount + 1)];
 
+        // 顶点索引
         int index = 0;
 
         // 横截面的半径计算
@@ -172,7 +183,6 @@ public class WorldGenerator : MonoBehaviour
 
 
                 // 2. 优化地形之间平滑过渡
-
                 if (z < startTransitionLength && beginPoints[0] != Vector3.zero)
                 {
                     float perlinPercentage = z * (1f / startTransitionLength);
@@ -188,6 +198,14 @@ public class WorldGenerator : MonoBehaviour
                 {
                     beginPoints[x] = vertices[index];
                 }
+
+
+                // 3. 障碍物生成
+                if (UnityEngine.Random.Range(0, startObstacleChance) == 0 && !(gate == null && obstacles.Length == 0))
+                {
+                    CreateItem(vertices[index], x);
+                }
+
 
                 index++;
             }
@@ -235,6 +253,25 @@ public class WorldGenerator : MonoBehaviour
                 current += 6;
             }
         }
+    }
+
+    void CreateItem(Vector3 vert, int x)
+    {
+        // 获取当前高度层的中心点
+        Vector3 zCenter = new Vector3(0, 0, vert.z);
+
+        // 定义生成障碍物的位置规则
+        if (zCenter - vert == Vector3.zero || x == (int)dimensions.x / 4 || x == (int)dimensions.x / 4 * 3)
+        {
+            return;
+        }
+
+        // 实例化障碍物，定义障碍物种类的生成规则
+        GameObject newItem = Instantiate(
+             (UnityEngine.Random.Range(0, gateChance) == 0) ? gate : obstacles[UnityEngine.Random.Range(0, obstacles.Length)]);
+        newItem.transform.rotation = Quaternion.LookRotation(zCenter - vert, Vector3.up);
+        newItem.transform.position = vert;
+        newItem.transform.SetParent(currentCylinder.transform, false);  // false 表示不改变它的世界坐标
     }
 
     public Transform GetWorldPiece()
