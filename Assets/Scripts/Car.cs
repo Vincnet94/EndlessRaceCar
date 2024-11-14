@@ -11,23 +11,25 @@ public class Car : MonoBehaviour
 
     public int rotateSpeed;
     public int rotationAngle;
+    public float minRotationDifference; // 车子最小旋转阈值
     public int wheelRotateSpeed;
 
+    // 特效相关
     public Transform[] grassEffects;    // 车轮烟尘特效
     public Transform[] skidMarkPivots;  // 滑痕生成点
     public GameObject skidMark;     // 滑痕预制体
-    public float skidMarkDelay;
+    public float skidMarkDelay;     // 生成滑痕的时间间隔
     public float skidMarkSize;
     public float grassEffectOffset;
 
-    public Transform back;
-    public float constantBackForce;
-    public float minRotationDifference;
+    // 模拟物理相关 
+    public Transform back;          // 施加力的位置
+    public float constantBackForce;     // 车子后方额外向下力
 
     int targetRotation;
     WorldGenerator generator;
     bool skidMarkRoutine;   // 是否显示滑痕
-    float lastRotation;
+    float lastRotation;     // 上一次车子的旋转角度
 
     // Start is called before the first frame update
     void Start()
@@ -101,12 +103,11 @@ public class Car : MonoBehaviour
 
     void UpdateEffects()
     {
-        // 轮子在地面上不加额外力，不在就加上额外力
+        // 轮子在地面上不加额外向下力，不在就加上额外向下力
         bool addForce = true;
 
-        // 
+        // 检查从上一帧开始是否旋转了小车
         bool rotated = Mathf.Abs(lastRotation - transform.localEulerAngles.y) > minRotationDifference;
-
 
         for (int i = 0; i < 2; i++)
         {
@@ -134,11 +135,12 @@ public class Car : MonoBehaviour
             }
             else if (grassEffects[i].gameObject.activeSelf)
             {
-                // 如果不在地面上并且车轮烟尘特效显示，就隐藏车轮烟尘特效
+                // 如果车轮不在地面上并且车轮烟尘特效显示，就隐藏车轮烟尘特效
                 grassEffects[i].gameObject.SetActive(false);
             }
         }
 
+        // 车轮不在地面上，就加上额外向下力
         if (addForce)
         {
             rb.AddForceAtPosition(back.position, Vector3.down * constantBackForce);
@@ -148,11 +150,11 @@ public class Car : MonoBehaviour
         {
             if (targetRotation != 0)
             {
-                if (rotated && !skidMarkRoutine)
+                if (rotated && skidMarkRoutine == false)
                 {
                     skidMarkRoutine = true;
                 }
-                else if (!rotated && skidMarkRoutine)
+                else if (!rotated && skidMarkRoutine == true)
                 {
                     skidMarkRoutine = false;
                 }
@@ -164,7 +166,7 @@ public class Car : MonoBehaviour
             }
         }
 
-        //update the last rotation (which is now the current rotation since everything has been updated)
+        // 记录上一次的旋转角度
         lastRotation = transform.localEulerAngles.y;
     }
 
@@ -172,7 +174,6 @@ public class Car : MonoBehaviour
     {
         while (true)
         {
-            //wait for the delay in between individual skid marks
             yield return new WaitForSeconds(skidMarkDelay);
 
             if (skidMarkRoutine)

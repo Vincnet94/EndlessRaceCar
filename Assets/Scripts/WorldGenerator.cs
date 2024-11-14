@@ -6,21 +6,28 @@ using UnityEngine;
 public class WorldGenerator : MonoBehaviour
 {
     public Material meshMaterial;
+
+    // 决定了地形的大小和细节
     public Vector2 dimensions; // 圆柱体的尺寸，x是横截面的顶点数，z是高度的顶点数
     public float scale; // 单个顶点的距离缩放系数，影响圆柱体的大小
 
     // 柏林噪声相关
     public float perlinScale; // k，k越大，越容易出现尖峰
     public float offset; // b，b越大，越不容易重复
-    public float waveHeight; // 控制柏林噪声的高度
+    public float randomness;    // 与b相加，让噪声更多样性
+    public float waveHeight; // 越大，越容易出现尖峰
 
     public float globalSpeed;
+    public int startTransitionLength;   // 用于优化地形之间平滑过渡，值越大，平滑程度越高
 
     GameObject[] pieces = new GameObject[2];
+    Vector3[] beginPoints;    //记录每个地形最后横截面的顶点
 
     // Start is called before the first frame update
     void Start()
     {
+        beginPoints = new Vector3[(int)dimensions.x + 1];
+
         for (int i = 0; i < 2; i++)
         {
             GenerateWorldPiece(i);
@@ -30,7 +37,8 @@ public class WorldGenerator : MonoBehaviour
     void LateUpdate()
     {
         // GameObject是对象引用，在布尔上下文中可以评估为true或false
-        if (pieces[1] && pieces[1].transform.position.z <= 0)
+        // -15f 是为了提前更新地形
+        if (pieces[1] && pieces[1].transform.position.z <= -15f)
         {
             StartCoroutine(UpdateWorldPieces());
         }
@@ -38,20 +46,20 @@ public class WorldGenerator : MonoBehaviour
 
     IEnumerator UpdateWorldPieces()
     {
-        // 选择销毁第一个之后再生成，而不是隐藏是为了避免地形重复
+        // 选择销毁第一个之后再重新生成，而不是隐藏是为了避免地形重复
         Destroy(pieces[0]);
 
         pieces[0] = pieces[1];
-        pieces[1] = CreateCylinder();
 
+        pieces[1] = CreateCylinder();
         pieces[1].transform.position = pieces[0].transform.position + Vector3.forward * (dimensions.y * scale * Mathf.PI);
         pieces[1].transform.rotation = pieces[0].transform.rotation;
 
         UpdateSinglePiece(pieces[1]);
 
         yield return 0;
-
     }
+
 
     void GenerateWorldPiece(int i)
     {
@@ -59,13 +67,13 @@ public class WorldGenerator : MonoBehaviour
         pieces[i] = CreateCylinder();
         pieces[i].transform.Translate(Vector3.forward * (dimensions.y * scale * Mathf.PI) * i);
 
-        // 
+        // 让地形移动
         UpdateSinglePiece(pieces[i]);
     }
 
     void UpdateSinglePiece(GameObject piece)
     {
-        // 地形增加移动
+        // 让地形移动
         BasicMovement movement = piece.AddComponent<BasicMovement>();
         movement.movespeed = -globalSpeed;
 
@@ -74,6 +82,9 @@ public class WorldGenerator : MonoBehaviour
         endPoint.transform.position = piece.transform.position + Vector3.forward * (dimensions.y * scale * Mathf.PI);
         endPoint.transform.parent = piece.transform;
         endPoint.name = "End Point";
+
+        // 改变柏林噪声的b，以确保每个地形都不同于上一个
+        offset += randomness;
     }
 
 
@@ -125,7 +136,7 @@ public class WorldGenerator : MonoBehaviour
         int xCount = (int)dimensions.x;
         int zCount = (int)dimensions.y;
 
-        // 初始化顶点和uv数据，+1是为了形成闭合
+        // 初始化顶点和uv数据，+1是为了形成顶点闭合
         vertices = new Vector3[(xCount + 1) * (zCount + 1)];
         uvs = new Vector2[(xCount + 1) * (zCount + 1)];
 
@@ -134,16 +145,18 @@ public class WorldGenerator : MonoBehaviour
         // 横截面的半径计算
         float radius = xCount * scale * 0.5f;
 
-        // 通过一个双循环，设置顶点和uv数据
+        // 先算出在横截面上的顶点的所有高度顶点
         for (int x = 0; x <= xCount; x++)
         {
-            // 每个高度层看作是一个横截面
             for (int z = 0; z <= zCount; z++)
             {
+                // 1.设置顶点和uv数据
+
                 // 获取圆柱体的每个顶点在圆周上所占的角度
                 float angle = x * Mathf.PI * 2f / xCount;
 
                 // 通过角度计算出顶点的位置
+                // 对于圆柱体，平面需要被包裹成新的形状在顶点上使用余弦和正弦
                 vertices[index] = new Vector3(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius, z * scale * Mathf.PI);
 
                 // 计算uv
@@ -156,6 +169,25 @@ public class WorldGenerator : MonoBehaviour
                 // 需要一个中心点和当前的顶点做减法然后归一化，再去计算柏林噪声，实现波动效果
                 Vector3 center = new Vector3(0, 0, vertices[index].z);
                 vertices[index] += (center - vertices[index]).normalized * Mathf.PerlinNoise(pX, pZ) * waveHeight;
+
+
+                // 2. 优化地形之间平滑过渡
+
+                if (z < startTransitionLength && beginPoints[0] != Vector3.zero)
+                {
+                    float perlinPercentage = z * (1f / startTransitionLength);
+
+                    // 构建上一个地形尾部横截面的顶点，因为柏林噪声只影响顶点的x，y，以及前面定义的中心点，所以z值保持原样即可
+                    Vector3 beginPoint = new Vector3(beginPoints[x].x, beginPoints[x].y, vertices[index].z);
+
+                    // 插值：B * t + A * ( 1 - t ) ==> A + ( B - A ) * t
+                    //vertices[index] = (perlinPercentage * vertices[index]) + ((1f - perlinPercentage) * beginPoint);
+                    vertices[index] = beginPoint + (vertices[index] - beginPoint) * perlinPercentage;
+                }
+                else if (z == zCount)
+                {
+                    beginPoints[x] = vertices[index];
+                }
 
                 index++;
             }
@@ -173,11 +205,11 @@ public class WorldGenerator : MonoBehaviour
             boxBase = new int[]
             {
                 // A
-                x * (zCount + 1),
-                x * (zCount + 1) + 1,
+                x* (zCount + 1),
+                x* (zCount + 1) + 1,
                 (x + 1) * (zCount + 1),
                 // B
-                x * (zCount + 1)
+                x* (zCount + 1)
                     + 1,
                 (x + 1) * (zCount + 1) + 1,
                 (x + 1) * (zCount + 1),

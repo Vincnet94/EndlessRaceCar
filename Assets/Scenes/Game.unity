@@ -318,6 +318,7 @@ MonoBehaviour:
   - {fileID: 6281273393138406920}
   rotateSpeed: 70
   rotationAngle: 25
+  minRotationDifference: 0.2
   wheelRotateSpeed: 600
   grassEffects:
   - {fileID: 1833063395462862001}
@@ -331,7 +332,6 @@ MonoBehaviour:
   grassEffectOffset: 0.2
   back: {fileID: 972018441}
   constantBackForce: 10
-  minRotationDifference: 0.2
 --- !u!1 &312934164
 GameObject:
   m_ObjectHideFlags: 0
@@ -864,8 +864,10 @@ MonoBehaviour:
   scale: 0.8
   perlinScale: 0.06
   offset: 1000
+  randomness: 15
   waveHeight: 5.5
   globalSpeed: 30
+  startTransitionLength: 5
 --- !u!4 &1189955952
 Transform:
   m_ObjectHideFlags: 0
