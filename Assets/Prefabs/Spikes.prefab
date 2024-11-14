@@ -11,6 +11,8 @@ GameObject:
   - component: {fileID: 9132550301233722039}
   - component: {fileID: 9132550301232427671}
   - component: {fileID: 9132550301231427671}
+  - component: {fileID: 7558665794053769645}
+  - component: {fileID: 4337159815291239567}
   m_Layer: 0
   m_Name: Spikes
   m_TagString: Untagged
@@ -83,3 +85,29 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &7558665794053769645
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9132550301233688215}
+  m_Material: {fileID: 0}
+  m_IsTrigger: 0
+  m_Enabled: 1
+  serializedVersion: 4
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: 1744eb1f2ac7c6447aa4e89d5ae083e2, type: 3}
+--- !u!114 &4337159815291239567
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9132550301233688215}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a37d192164ddf74297f6cdc5fe7467d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
