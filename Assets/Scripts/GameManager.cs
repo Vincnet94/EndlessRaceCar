@@ -8,6 +8,8 @@ public class GameManager : MonoBehaviour
     public Text scoreLabel;
     public Text timeLabel;
 
+    public Animator gameOverAnimator;
+
     float time;
     int score;
 
@@ -51,6 +53,10 @@ public class GameManager : MonoBehaviour
         {
             return;
         }
+
+        SetScore();
+
+        gameOverAnimator.SetTrigger("Game over");
 
         gameOver = true;
 
