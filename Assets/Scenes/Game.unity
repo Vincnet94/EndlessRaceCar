@@ -316,6 +316,7 @@ MonoBehaviour:
   - {fileID: 6281273393410621429}
   - {fileID: 6281273394795980098}
   - {fileID: 6281273393138406920}
+  ragdoll: {fileID: 1660948216831522, guid: 0b0086351a18b4a46b83e8563e08546f, type: 3}
   rotateSpeed: 70
   rotationAngle: 25
   minRotationDifference: 0.2
@@ -1092,7 +1093,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 1}
+  m_Color: {r: 0.11320752, g: 0.11320752, b: 0.11320752, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1217,7 +1218,7 @@ MonoBehaviour:
   meshMaterial: {fileID: 2100000, guid: c3c452a4ccd2de3408807c9af01993a7, type: 2}
   dimensions: {x: 32, y: 70}
   scale: 0.8
-  globalSpeed: 30
+  globalSpeed: 15
   startTransitionLength: 5
   perlinScale: 0.06
   offset: 1000
@@ -1403,7 +1404,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   scoreLabel: {fileID: 511274677}
   timeLabel: {fileID: 1487574857}
+  gameOverScoreLabel: {fileID: 2064952609}
+  gameOverBestLabel: {fileID: 1691604883}
   gameOverAnimator: {fileID: 1057170942}
+  car: {fileID: 296049588}
 --- !u!1 &1487574855
 GameObject:
   m_ObjectHideFlags: 0

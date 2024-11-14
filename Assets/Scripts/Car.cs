@@ -8,6 +8,7 @@ public class Car : MonoBehaviour
 
     public Transform[] wheelMeshes;
     public WheelCollider[] wheelColliders;
+    public GameObject ragdoll;      // 被撞坏的小车对象
 
     public int rotateSpeed;
     public int rotationAngle;
@@ -168,6 +169,13 @@ public class Car : MonoBehaviour
 
         // 记录上一次的旋转角度
         lastRotation = transform.localEulerAngles.y;
+    }
+
+
+    public void FallApart()
+    {
+        Instantiate(ragdoll, transform.position, transform.rotation);
+        gameObject.SetActive(false);
     }
 
     IEnumerator SkidMark()

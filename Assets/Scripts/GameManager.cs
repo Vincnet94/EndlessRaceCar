@@ -7,12 +7,14 @@ public class GameManager : MonoBehaviour
 {
     public Text scoreLabel;
     public Text timeLabel;
+    public Text gameOverScoreLabel;
+    public Text gameOverBestLabel;
 
     public Animator gameOverAnimator;
+    public Car car;
 
     float time;
     int score;
-
     bool gameOver;
 
     // Start is called before the first frame update
@@ -58,6 +60,9 @@ public class GameManager : MonoBehaviour
 
         gameOverAnimator.SetTrigger("Game over");
 
+        // 实现车子被撞坏的效果
+        car.FallApart();
+
         gameOver = true;
 
         foreach (BasicMovement basicMovement in GameObject.FindObjectsOfType<BasicMovement>())
@@ -74,6 +79,7 @@ public class GameManager : MonoBehaviour
             PlayerPrefs.SetInt("best", score);
         }
 
-
+        gameOverScoreLabel.text = "score: " + score;
+        gameOverBestLabel.text = "best: " + PlayerPrefs.GetInt("best");
     }
 }
