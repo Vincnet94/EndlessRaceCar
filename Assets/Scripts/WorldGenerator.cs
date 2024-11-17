@@ -15,6 +15,7 @@ public class WorldGenerator : MonoBehaviour
     public float scale; // 单个顶点的距离缩放系数，影响圆柱体的大小
     public float globalSpeed;   // 地形移动速度，负值表示向后移动
     public int startTransitionLength;   // 用于优化地形之间平滑过渡，值越大，平滑程度越高
+    public BasicMovement lampMovement;
 
     // 柏林噪声相关
     public float perlinScale; // k，k越大，越容易出现尖峰
@@ -56,10 +57,10 @@ public class WorldGenerator : MonoBehaviour
         Destroy(pieces[0]);
 
         pieces[0] = pieces[1];
+        pieces[0].name = "World piece _" + 0;
 
-        pieces[1] = CreateCylinder();
+        pieces[1] = CreateCylinder(1);
         pieces[1].transform.position = pieces[0].transform.position + Vector3.forward * (dimensions.y * scale * Mathf.PI);
-        pieces[1].transform.rotation = pieces[0].transform.rotation;
 
         UpdateSinglePiece(pieces[1]);
 
@@ -70,7 +71,7 @@ public class WorldGenerator : MonoBehaviour
     void GenerateWorldPiece(int i)
     {
         // 初始化地形
-        pieces[i] = CreateCylinder();
+        pieces[i] = CreateCylinder(i);
         pieces[i].transform.Translate(Vector3.forward * (dimensions.y * scale * Mathf.PI) * i);
 
         // 让地形移动
@@ -83,6 +84,12 @@ public class WorldGenerator : MonoBehaviour
         BasicMovement movement = piece.AddComponent<BasicMovement>();
         movement.movespeed = -globalSpeed;
 
+        // 让地形旋转
+        if (lampMovement != null)
+        {
+            movement.rotateSpeed = lampMovement.rotateSpeed;
+        }
+
         // 创建结束点，用于判断车走到哪
         GameObject endPoint = new GameObject();
         endPoint.transform.position = piece.transform.position + Vector3.forward * (dimensions.y * scale * Mathf.PI);
@@ -94,11 +101,11 @@ public class WorldGenerator : MonoBehaviour
     }
 
 
-    public GameObject CreateCylinder()
+    public GameObject CreateCylinder(int i)
     {
         // 创建一个新的 GameObject
         GameObject newCylinder = new GameObject();
-        newCylinder.name = "World piece";
+        newCylinder.name = "World piece _" + i;
 
         currentCylinder = newCylinder;
 

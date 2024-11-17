@@ -14,7 +14,7 @@ public class Obstacle : MonoBehaviour
 
     void OnCollisionEnter(Collision other)
     {
-        if (other.gameObject.transform.CompareTag("Player"))
+        if (other.gameObject.transform.root.CompareTag("Player"))
         {
             manager.GameOver();
         }

@@ -28,7 +28,10 @@ public class BasicMovement : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        transform.Translate(Vector3.forward * movespeed * Time.deltaTime);
+        if (movespeed != 0)
+        {
+            transform.Translate(Vector3.forward * movespeed * Time.deltaTime);
+        }
 
         if (car != null)
         {
@@ -40,6 +43,7 @@ public class BasicMovement : MonoBehaviour
     {
         Vector3 direction = (lamp) ? Vector3.right : Vector3.forward;
 
+        // 关键
         float carRotation = carTransform.localEulerAngles.y;
 
 

@@ -16,7 +16,7 @@ public class Gate : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (!other.gameObject.transform.CompareTag("Player") || addedScore)
+        if (!other.gameObject.transform.root.CompareTag("Player") || addedScore)
         {
             return;
         }

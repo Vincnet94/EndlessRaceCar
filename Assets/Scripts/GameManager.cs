@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class GameManager : MonoBehaviour
@@ -10,7 +11,9 @@ public class GameManager : MonoBehaviour
     public Text gameOverScoreLabel;
     public Text gameOverBestLabel;
 
+    public Animator UIAnimator;
     public Animator gameOverAnimator;
+    public AudioSource gameOverAudio;
     public Car car;
 
     float time;
@@ -27,6 +30,12 @@ public class GameManager : MonoBehaviour
     void Update()
     {
         UpdateTimer();
+
+        if (gameOver && (Input.GetKeyDown(KeyCode.Return) || Input.GetMouseButtonDown(0)))
+        {
+            UIAnimator.SetTrigger("Start");
+            StartCoroutine(LoadScene(SceneManager.GetActiveScene().name));
+        }
     }
 
     void UpdateTimer()
@@ -59,6 +68,7 @@ public class GameManager : MonoBehaviour
         SetScore();
 
         gameOverAnimator.SetTrigger("Game over");
+        gameOverAudio.Play();
 
         // 实现车子被撞坏的效果
         car.FallApart();
@@ -81,5 +91,12 @@ public class GameManager : MonoBehaviour
 
         gameOverScoreLabel.text = "score: " + score;
         gameOverBestLabel.text = "best: " + PlayerPrefs.GetInt("best");
+    }
+
+    IEnumerator LoadScene(string scene)
+    {
+        yield return new WaitForSeconds(0.6f);
+
+        SceneManager.LoadScene(scene);
     }
 }
