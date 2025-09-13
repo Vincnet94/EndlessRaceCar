@@ -12,7 +12,7 @@ public class WorldGenerator : MonoBehaviour
     GameObject currentCylinder;
     Vector3[] beginPoints;    //记录每个地形最后横截面的顶点
     public Vector2 dimensions; // 圆柱体的尺寸，x是横截面的顶点数，z是高度的顶点数
-    public float scale; // 单个顶点的距离缩放系数，影响圆柱体的大小
+    public float scale; // 点与点之间的距离
     public float globalSpeed;   // 地形移动速度，负值表示向后移动
     public int startTransitionLength;   // 用于优化地形之间平滑过渡，值越大，平滑程度越高
     public BasicMovement lampMovement;
@@ -221,25 +221,42 @@ public class WorldGenerator : MonoBehaviour
         // 初始化三角形数据，一个网格相当于一个矩形，两个三角形，每个三角形有三个顶点，这里用三角形表示是因为图形学的原因，实际是矩形
         triangles = new int[xCount * zCount * 6];
 
+        // for (int startIndex = 0, y = 0, triangleIndex = 0;
+        //      startIndex < vertices.Length && y < xCount && triangleIndex < triangles.Length;
+        //      startIndex++, y++)
+        // {
+        //     for (int x = 0; x < zCount; x++, startIndex++, triangleIndex += 6)
+        //     {
+        //         //当前四边形的第一个三角形 [0, 4, 1], +X ：相当于跳一行
+        //         triangles[triangleIndex] = startIndex;
+        //         triangles[triangleIndex + 1] = startIndex + zCount + 1;
+        //         triangles[triangleIndex + 2] = startIndex + 1;
+        //
+        //         //当前四边形的第二个三角形 [4, 5, 1]
+        //         triangles[triangleIndex + 3] = startIndex + zCount + 1;
+        //         triangles[triangleIndex + 4] = startIndex + zCount + 2;
+        //         triangles[triangleIndex + 5] = startIndex + 1;
+        //     }
+        // }
+        
         // 创建一个数组，存网格中6个三角形顶点，方便调用
         int[] boxBase = new int[6];
         int current = 0;
-
+        
         for (int x = 0; x < xCount; x++)
         {
             boxBase = new int[]
             {
                 // A
-                x* (zCount + 1),
-                x* (zCount + 1) + 1,
+                x * (zCount + 1),
+                x * (zCount + 1) + 1,
                 (x + 1) * (zCount + 1),
                 // B
-                x* (zCount + 1)
-                    + 1,
+                x * (zCount + 1) + 1,
                 (x + 1) * (zCount + 1) + 1,
                 (x + 1) * (zCount + 1),
             };
-
+        
             for (int z = 0; z < zCount; z++)
             {
                 // 计算下一个正方形的顶点索引
@@ -247,7 +264,7 @@ public class WorldGenerator : MonoBehaviour
                 {
                     boxBase[i] = boxBase[i] + 1;
                 }
-
+        
                 // 把这6个顶点填充到具体的三角形中
                 for (int j = 0; j < 6; j++)
                 {
@@ -256,7 +273,7 @@ public class WorldGenerator : MonoBehaviour
                     // 这种索引管理是在构造网格时，保证顶点之间连接正确的一种常见做法。
                     triangles[current + j] = boxBase[j] - 1;
                 }
-
+        
                 current += 6;
             }
         }
